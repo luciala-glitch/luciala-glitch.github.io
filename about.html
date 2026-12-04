@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About · Lucia Liao</title>
+<meta name="description" content="About Lucia Liao: UX research and product design, and how she works. Walk through it as a small gallery.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151512'/%3E%3Ctext x='5' y='23' font-family='Arial' font-weight='700' font-size='18' fill='%23f3f0e8'%3ELL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+<link rel="stylesheet" href="work.css?v=3">
+<style>
+html,body{height:100%;overflow:hidden}
+:root{--u:min(calc(100vw/1440),calc(100vh/900))}
+#gal{position:fixed;inset:0;touch-action:none;cursor:grab}
+#gal.dragging{cursor:grabbing}
+#gal.hot{cursor:pointer}
+#gal canvas{display:block;width:100%;height:100%}
+#veil{position:fixed;inset:0;background:var(--bg);pointer-events:none;transition:opacity .9s ease-out}
+#veil.off{opacity:0}
+
+.gui{position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity .3s,visibility .3s}
+.gui button,.gui a{pointer-events:auto}
+body.listing .gui{opacity:0;visibility:hidden}
+.mask{display:block;overflow:hidden}
+.mask > span{display:block;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+body.ready .mask > span{transform:none}
+
+.arrows{position:absolute;left:var(--pad);top:calc(300*var(--u));display:flex;flex-direction:column;gap:calc(10*var(--u))}
+.arrows button{width:max(44px,calc(50*var(--u)));height:max(44px,calc(50*var(--u)));border-radius:50%;border:1.5px solid rgba(243,240,232,.7);background:transparent;color:var(--cream);display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.arrows button:hover{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.arrows svg{width:40%;height:40%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+.hint{position:absolute;right:var(--pad);bottom:calc(220*var(--u));text-align:right;color:var(--soft);font-size:max(11px,calc(11*var(--u)));line-height:1.75;letter-spacing:.12em}
+.toggle{position:absolute;right:var(--pad);bottom:calc(168*var(--u));display:flex;gap:2px;padding:2px;border:1px solid rgba(255,255,255,.22);border-radius:99px}
+.toggle button{height:max(26px,calc(26*var(--u)));padding:0 max(12px,calc(15*var(--u)));border:0;border-radius:99px;background:transparent;color:var(--soft);cursor:pointer;font-size:max(11px,calc(10.5*var(--u)))}
+.toggle button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+
+.cap{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(34*var(--u))}
+.cap .kick{color:var(--accent);margin:0 0 calc(14*var(--u)) 3px;font-size:max(11px,calc(12*var(--u)))}
+.cap{transition:opacity .4s}
+body.focused .cap{opacity:0}
+.cap h1{margin:0;font:500 calc(150*var(--u))/.86 var(--sans);letter-spacing:-.035em;white-space:nowrap}
+.cap h1 em{font:italic 400 1.08em/.86 var(--serif);letter-spacing:-.02em;color:var(--accent)}
+.cap .read{position:absolute;left:calc(700*var(--u));bottom:calc(14*var(--u));padding:0 0 3px;border:0;border-bottom:1px solid var(--cream);background:none;color:var(--cream);cursor:pointer;font-size:max(11px,calc(11.5*var(--u)))}
+
+.pill-hov{position:fixed;z-index:25;left:0;top:0;padding:8px 13px;border-radius:99px;background:var(--cream);color:var(--ink);pointer-events:none;opacity:0;transition:opacity .12s;transform:translate(-50%,-50%)}
+.pill-hov.on{opacity:1}
+
+/* text version */
+#list{position:fixed;inset:0;z-index:15;overflow-y:auto;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:120px var(--pad) 90px}
+body.listing #list{opacity:1;visibility:visible}
+#list h2{margin:0 0 10px;font:500 clamp(48px,7vw,104px)/.95 var(--sans);letter-spacing:-.035em}
+#list h2 em{font:italic 400 1.08em/1 var(--serif);color:var(--accent)}
+#list .sub{margin:0 0 54px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{position:relative;padding:26px 26px 30px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 60%),var(--bg2);scroll-margin-top:110px;transition:border-color .4s}
+.card.hl{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 40px color-mix(in srgb,var(--c) 25%,transparent)}
+.card .lbl{display:block;color:var(--c);margin-bottom:18px}
+.card h3{margin:0 0 10px;font:500 30px/1.1 var(--sans);letter-spacing:-.02em}
+.card h3 em{font:italic 400 1.1em/1 var(--serif)}
+.card p{margin:0;color:var(--soft);font-size:17px;line-height:1.6}
+.card .num{font:italic 400 64px/1 var(--serif);color:var(--c);margin-bottom:6px}
+.card a{color:var(--cream)}
+.card.wide{grid-column:1/-1}
+.card.wide p{font-size:clamp(19px,2vw,26px);line-height:1.45;color:var(--text);max-width:52ch}
+
+@media (max-width:819px),(orientation:portrait) and (max-width:1100px){
+  :root{--u:1px}
+  .arrows{top:auto;bottom:24px;left:16px;flex-direction:row}
+  .hint{left:16px;right:16px;top:70px;bottom:auto;text-align:left}
+  .toggle{right:16px;bottom:28px}
+  .cap{left:16px;right:16px;bottom:92px}
+  .cap h1{font-size:min(22vw,17vh);white-space:normal;line-height:.9}
+  .cap .read{position:static;margin-top:14px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  :root{--u:1px}
+  .hint{display:none}
+  .cap h1{font-size:min(12vw,24vh)}
+  .cap{bottom:16px}
+  .cap .read{position:static;margin-top:8px}
+  .arrows{top:auto;bottom:16px;left:auto;right:16px;flex-direction:row}
+  .toggle{top:64px;bottom:auto}
+}
+@media (prefers-reduced-motion:reduce){.mask > span{transform:none!important;transition:none!important}#veil,.gui,#list{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="w-bar">
+  <a class="logo" href="index.html" aria-label="Lucia Liao, home">
+    <span class="mark" aria-hidden="true">LL</span>
+    <span class="logo-txt"><b>LUCIA LIAO</b><small>RESEARCH · INTERFACE · CODE</small></span>
+  </a>
+  <nav class="w-switch lbl" aria-label="Main"><a href="index.html"><i></i>HOME</a><a href="projects.html"><i></i>ALL PROJECTS</a><a href="about.html" aria-current="page"><i></i>ABOUT</a></nav>
+  <a class="pill talk-pill lbl" href="mailto:luciala@umich.edu">
+    <svg class="ico" viewBox="0 0 10 10" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx=".8"/><rect x="6" y="0" width="4" height="4" rx=".8"/><rect x="0" y="6" width="4" height="4" rx=".8"/><rect x="6" y="6" width="4" height="4" rx=".8"/></svg>
+    <span class="t">LET’S TALK</span>
+  </a>
+</header>
+
+<main id="gal" aria-label="About, as a walkable gallery. Use the text version for screen readers."></main>
+<div id="veil"></div>
+
+<div class="gui" id="gui">
+  <div class="arrows">
+    <button type="button" id="prev" aria-label="Previous panel"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+    <button type="button" id="next" aria-label="Next panel"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="hint lbl"><span class="mask"><span id="h1">Scroll or drag to walk</span></span><span class="mask"><span id="h2">Click a panel to look closer</span></span></div>
+  <div class="toggle lbl" role="group" aria-label="View"><button type="button" id="tGal" aria-pressed="true">Gallery</button><button type="button" id="tList" aria-pressed="false">Text</button></div>
+  <div class="cap">
+    <p class="kick lbl"><span class="mask"><span>05 · The person</span></span></p>
+    <h1><span class="mask"><span>About <em>me.</em></span></span></h1>
+    <button type="button" class="read lbl" id="read"><span class="mask"><span>Read it as text →</span></span></button>
+  </div>
+</div>
+<div class="pill-hov lbl" id="pill">Read as text</div>
+
+<section id="list" aria-label="About, text version">
+  <h2>About <em>me.</em></h2>
+  <p class="sub lbl">Ann Arbor, MI</p>
+  <div class="grid" id="cards"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+<script>
+(function(){
+  /* ---------- content (from the previous About section) ---------- */
+  var P = [
+    { t:'title', k:'About', c:'#b9a7ff' },
+    { t:'text', k:'Who', c:'#9cc3ff', body:'I’m finishing my MS in Design Science at the University of Michigan. I work across UX research and product design, from manufacturing decisions and automotive interfaces to measurement tools and lab preparation.' },
+    { t:'text', k:'Why prototypes', c:'#7fe0c3', big:true, body:'I build prototypes to clarify the rules behind an idea and to make research testable sooner.' },
+    { t:'quote', k:'How I work', c:'#ffb36b', body:'The information usually exists. It lives in another file, another screen, or someone else’s head. My work connects those fragments to the decision in front of a person.' },
+    { t:'step', k:'How I work', n:'01', h:'Listen', c:'#ff7a59', body:'Interviews, observation, and the files and records people actually use.' },
+    { t:'step', k:'How I work', n:'02', h:'Map', c:'#ffb36b', body:'Where each piece of information comes from, and what depends on it.' },
+    { t:'step', k:'How I work', n:'03', h:'Build', c:'#7fe0c3', body:'A working prototype, so people react to behavior instead of a static screen.' },
+    { t:'step', k:'How I work', n:'04', h:'Check', c:'#9cc3ff', body:'What the results show, what they don’t, and what is still a hypothesis.' },
+    { t:'list', k:'Looking ahead', c:'#f2dcc0', lines:['Full-time roles from 2027', 'Open to relocation'] },
+    { t:'list', k:'My toolkit', c:'#b9a7ff', lines:['Figma · Python · HTML / CSS / JS', 'Interviews · Observation · Prototyping'] },
+    { t:'cta', k:'Say hello', c:'#f3f0e8' }
+  ];
+  var NP = P.length;
+
+  /* ---------- text version ---------- */
+  var cards = document.getElementById('cards');
+  P.forEach(function(p, i){
+    var d = document.createElement('article');
+    d.className = 'card' + (p.t === 'text' || p.t === 'quote' ? ' wide' : '');
+    d.id = 'p' + i; d.style.setProperty('--c', p.c);
+    var h = '<span class="lbl">' + String(i + 1).padStart(2, '0') + ' / ' + NP + ' · ' + p.k + '</span>';
+    if (p.t === 'title') h += '<h3>Lucia <em>Liao</em></h3><p>Ann Arbor, MI</p>';
+    else if (p.t === 'text' || p.t === 'quote') h += '<p>' + p.body + '</p>';
+    else if (p.t === 'step') h += '<div class="num">' + p.n + '</div><h3>' + p.h + '</h3><p>' + p.body + '</p>';
+    else if (p.t === 'list') h += p.lines.map(function(l){ return '<p>' + l + '</p>'; }).join('');
+    else h += '<h3>Let’s <em>talk.</em></h3><p><a href="mailto:luciala@umich.edu">luciala@umich.edu</a></p>';
+    d.innerHTML = h; cards.appendChild(d);
+  });
+
+  var body = document.body, gui = document.getElementById('gui');
+  var tGal = document.getElementById('tGal'), tList = document.getElementById('tList');
+  function showList(i){
+    body.classList.add('listing'); tGal.setAttribute('aria-pressed', 'false'); tList.setAttribute('aria-pressed', 'true');
+    document.querySelectorAll('.card.hl').forEach(function(c){ c.classList.remove('hl'); });
+    var list = document.getElementById('list');
+    if (i != null){ var c = document.getElementById('p' + i); c.classList.add('hl'); setTimeout(function(){ list.scrollTo({ top:c.offsetTop - 110, behavior:'smooth' }); }, 60); }
+    else list.scrollTo(0, 0);
+  }
+  function showGal(){ body.classList.remove('listing'); tGal.setAttribute('aria-pressed', 'true'); tList.setAttribute('aria-pressed', 'false'); }
+  tGal.onclick = showGal; tList.onclick = function(){ showList(); };
+  document.getElementById('read').onclick = function(){ showList(); };
+
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SMALLQ = matchMedia('(max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px)');
+  function intro(){ body.classList.add('ready'); document.getElementById('veil').classList.add('off'); }
+  if (!window.THREE){ showList(); intro(); return; }
+
+  var host = document.getElementById('gal'), renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias:true }); } catch (e){ showList(); intro(); return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  host.appendChild(renderer.domElement);
+  var BG = 0x04060b;
+  var scene = new THREE.Scene(); scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 7, 34);
+  var camera = new THREE.PerspectiveCamera(56, 1, .05, 100);
+
+  /* ---------- the ring passage ---------- */
+  var R = 18, RIN = 12.2, H = 6.2, PW = 2.6, PH = 1.75, PY = 2.05;
+  function gradTex(stops, w, h, radial){
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d');
+    var gr = radial ? g.createRadialGradient(w / 2, h / 2, radial * w / 2, w / 2, h / 2, w / 2) : g.createLinearGradient(0, h, 0, 0);
+    stops.forEach(function(s){ gr.addColorStop(s[0], s[1]); }); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  }
+  var wallOut = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 160, 1, true),
+    new THREE.MeshBasicMaterial({ map:gradTex([[0,'#06080d'],[.04,'#141a26'],[.06,'#0b0e16'],[.5,'#0c0f18'],[1,'#05070b']], 4, 256), side:THREE.BackSide }));
+  wallOut.position.y = H / 2; scene.add(wallOut);
+  var wallIn = new THREE.Mesh(new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
+    new THREE.MeshBasicMaterial({ map:gradTex([[0,'#06080d'],[.04,'#151b28'],[.06,'#0c0f17'],[.5,'#0e111a'],[1,'#05070b']], 4, 256), side:THREE.FrontSide }));
+  wallIn.position.y = H / 2; scene.add(wallIn);
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(R, 160),
+    new THREE.MeshBasicMaterial({ map:gradTex([[0,'#080a10'],[.5,'#10131c'],[1,'#07090e']], 1024, 1024, RIN / R) }));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  var ceil = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color:0x030408, side:THREE.BackSide }));
+  ceil.rotation.x = -Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+  // thin light lines where the walls meet the floor, in the site's accent
+  [R - .02, RIN + .02].forEach(function(r, i){
+    var ln = new THREE.Mesh(new THREE.TorusGeometry(r, .012, 6, 240), new THREE.MeshBasicMaterial({ color:i ? 0x9cc3ff : 0xb9a7ff, transparent:true, opacity:.55 }));
+    ln.rotation.x = Math.PI / 2; ln.position.y = .03; scene.add(ln);
+  });
+
+  /* ---------- panels, painted on canvas ---------- */
+  var CW = 1300, CH = 875;
+  function wrap(g, text, x, y, maxW, lh){
+    var words = text.split(' '), line = '', lines = [];
+    words.forEach(function(w){ var t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t; });
+    lines.push(line); lines.forEach(function(l, i){ g.fillText(l, x, y + i * lh); }); return y + lines.length * lh;
+  }
+  function paint(p, i){
+    var c = document.createElement('canvas'); c.width = CW; c.height = CH; var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, CW, CH); bg.addColorStop(0, '#10131c'); bg.addColorStop(1, '#090b11');
+    g.fillStyle = bg; g.fillRect(0, 0, CW, CH);
+    var gl = g.createRadialGradient(CW * .15, CH * .1, 0, CW * .15, CH * .1, CW * .8);
+    gl.addColorStop(0, p.c + '30'); gl.addColorStop(1, p.c + '00'); g.fillStyle = gl; g.fillRect(0, 0, CW, CH);
+    g.strokeStyle = p.c + '66'; g.lineWidth = 2; g.strokeRect(1, 1, CW - 2, CH - 2);
+    var M = 86, cream = '#f3f0e8', soft = 'rgba(232,238,248,.78)';
+    g.fillStyle = p.c; g.font = '500 30px "IBM Plex Mono"'; g.textBaseline = 'alphabetic';
+    var kick = String(i + 1).padStart(2, '0') + ' / ' + NP + '   ·   ' + p.k.toUpperCase();
+    if ('letterSpacing' in g) g.letterSpacing = '4px';
+    g.fillText(kick, M, M + 22);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.fillStyle = cream;
+    if (p.t === 'title'){
+      g.font = '500 230px "DM Sans"'; g.fillText('About', M - 8, 470);
+      g.font = 'italic 400 250px Newsreader'; g.fillStyle = p.c; g.fillText('me.', M + 690, 470);
+      g.fillStyle = soft; g.font = '500 30px "IBM Plex Mono"'; g.fillText('LUCIA LIAO  ·  ANN ARBOR, MI', M, CH - M);
+      // the LL mark
+      g.fillStyle = cream; g.fillRect(CW - 270, CH - 280, 36, 180); g.fillRect(CW - 270, CH - 136, 118, 36);
+      g.fillStyle = p.c; g.fillRect(CW - 206, CH - 248, 36, 180); g.fillRect(CW - 206, CH - 104, 118, 36);
+    } else if (p.t === 'text'){
+      g.font = (p.big ? '500 76px' : '400 54px') + ' "DM Sans"';
+      wrap(g, p.body, M, p.big ? 330 : 250, CW - M * 2, p.big ? 96 : 76);
+    } else if (p.t === 'quote'){
+      g.font = 'italic 400 64px Newsreader'; wrap(g, p.body, M, 250, CW - M * 2, 82);
+    } else if (p.t === 'step'){
+      g.font = 'italic 400 330px Newsreader'; g.fillStyle = p.c; g.fillText(p.n, M - 10, 480);
+      g.fillStyle = cream; g.font = '500 110px "DM Sans"'; g.fillText(p.h, M + 470, 420);
+      g.fillStyle = soft; g.font = '400 46px "DM Sans"'; wrap(g, p.body, M, 640, CW - M * 2, 62);
+    } else if (p.t === 'list'){
+      g.font = '500 96px "DM Sans"'; g.fillText(p.k, M, 330);
+      g.font = '400 54px "DM Sans"'; g.fillStyle = soft;
+      p.lines.forEach(function(l, k){ g.fillStyle = p.c; g.fillRect(M, 470 + k * 110 - 18, 14, 14); g.fillStyle = soft; g.fillText(l, M + 44, 470 + k * 110); });
+    } else {
+      g.font = '500 210px "DM Sans"'; g.fillText('Let’s', M - 6, 420);
+      g.font = 'italic 400 230px Newsreader'; g.fillStyle = '#b9a7ff'; g.fillText('talk.', M + 560, 420);
+      g.fillStyle = cream; g.font = '500 56px "DM Sans"'; g.fillText('luciala@umich.edu', M, 620);
+      g.fillStyle = soft; g.font = '500 28px "IBM Plex Mono"'; g.fillText('CLICK THE PANEL TO WRITE', M, CH - M);
+    }
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
+  var haloTex = (function(){ var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+    var gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.45, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+
+  var SLOTS = NP * 2, STEP = Math.PI * 2 / SLOTS, D = .36;
+  var texs = [], mats = [], picks = [];
+  function build(){
+    P.forEach(function(p, i){ texs[i] = paint(p, i); mats[i] = new THREE.MeshBasicMaterial({ map:texs[i] }); });
+    for (var s = 0; s < SLOTS; s++){
+      var i = s % NP, outer = s % 2 === 0, a = -s * STEP;
+      var grp = new THREE.Group(), r = outer ? R - .02 : RIN + .02;
+      grp.position.set(r * Math.cos(a), 0, r * Math.sin(a));
+      if (outer) grp.lookAt(0, 0, 0); else grp.lookAt(2 * grp.position.x, 0, 2 * grp.position.z);
+      var halo = new THREE.Mesh(new THREE.PlaneGeometry(PW * 2.2, PH * 2.2), new THREE.MeshBasicMaterial({ map:haloTex, color:new THREE.Color(P[i].c), transparent:true, opacity:.32, depthWrite:false, blending:THREE.AdditiveBlending }));
+      halo.position.set(0, PY, .01); grp.add(halo);
+      var frame = new THREE.Mesh(new THREE.BoxGeometry(PW + .03, PH + .03, .04), new THREE.MeshBasicMaterial({ color:new THREE.Color(P[i].c).multiplyScalar(.32) }));
+      frame.position.set(0, PY, .03); grp.add(frame);
+      var face = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mats[i]);
+      face.position.set(0, PY, .058); face.userData = { slot:s, idx:i, outer:outer, ang:a }; grp.add(face); picks.push(face);
+      scene.add(grp);
+    }
+  }
+
+  /* ---------- camera poses ---------- */
+  function small(){ return SMALLQ.matches; }
+  function walkPose(th){ return small() && innerWidth < innerHeight ? { th:th, r:15.0, yaw:-.36, y:1.95, pitch:-.06 } : { th:th, r:15.1, yaw:-.30, y:1.95, pitch:-.1 }; }
+  function focusPose(f){
+    var d = small() && innerWidth < innerHeight ? 4.9 : 3.25;
+    return f.outer ? { th:f.ang, r:R - d, yaw:Math.PI / 2, y:PY, pitch:0 } : { th:f.ang, r:RIN + d, yaw:-Math.PI / 2, y:PY, pitch:0 };
+  }
+  var pose = walkPose(D), target = D, focused = null, glide = null;
+  function apply(p){
+    var tx = Math.sin(p.th), tz = -Math.cos(p.th), nx = Math.cos(p.th), nz = Math.sin(p.th);
+    var dx = Math.cos(p.yaw) * tx + Math.sin(p.yaw) * nx, dz = Math.cos(p.yaw) * tz + Math.sin(p.yaw) * nz;
+    camera.position.set(p.r * Math.cos(p.th), p.y, p.r * Math.sin(p.th));
+    camera.lookAt(camera.position.x + dx, p.y + p.pitch, camera.position.z + dz);
+  }
+  function nearAngle(a, ref){ while (a - ref > Math.PI) a -= Math.PI * 2; while (a - ref < -Math.PI) a += Math.PI * 2; return a; }
+  var eo4 = function(t){ return 1 - Math.pow(1 - t, 4); }, eo2 = function(t){ return 1 - Math.pow(1 - t, 2); }, eo3 = function(t){ return 1 - Math.pow(1 - t, 3); };
+  function glideTo(to, ms, done){
+    var from = Object.assign({}, pose);
+    if (RM || !ms){ pose = Object.assign({}, to); glide = null; if (done) done(); return; }
+    glide = { from:from, to:to, t0:performance.now(), ms:ms, done:done };
+  }
+  var h1 = document.getElementById('h1'), h2 = document.getElementById('h2');
+  function hint(f){ h1.textContent = f ? (f.idx === NP - 1 ? 'Click the panel to write to me' : 'Click the panel to read it as text') : 'Scroll or drag to walk'; h2.textContent = f ? 'Esc or click away to step back' : 'Click a panel to look closer'; }
+  function focus(face){
+    var u = face.userData, f = { slot:u.slot, idx:u.idx, outer:u.outer, ang:nearAngle(u.ang, pose.th) };
+    focused = f; hint(f); body.classList.add('focused'); glideTo(focusPose(f), 950);
+  }
+  function back(){
+    if (!focused) return;
+    focused = null; hint(null); body.classList.remove('focused'); target = pose.th; glideTo(walkPose(pose.th), 950);
+  }
+
+  /* ---------- input ---------- */
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), pill = document.getElementById('pill');
+  function hit(x, y){ ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)); ray.setFromCamera(ndc, camera); var h = ray.intersectObjects(picks, false); return h.length ? h[0].object : null; }
+  addEventListener('wheel', function(e){
+    if (body.classList.contains('listing')) return;
+    if (focused){ back(); return; }
+    var d = e.deltaY * (e.deltaMode === 1 ? 33 : 1); target -= d * .0016;
+  }, { passive:true });
+  var down = null, dragging = false;
+  host.addEventListener('pointerdown', function(e){ down = { x:e.clientX, y:e.clientY, t:target }; dragging = false; host.setPointerCapture(e.pointerId); });
+  host.addEventListener('pointermove', function(e){
+    if (down){
+      var dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!dragging && Math.hypot(dx, dy) > 6){ dragging = true; host.classList.add('dragging'); if (focused) back(); down.t = target; down.x = e.clientX; down.y = e.clientY; dx = dy = 0; }
+      if (dragging && !focused){ var k = small() ? .0042 : .0022; target = down.t + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * k; }
+      return;
+    }
+    var o = hit(e.clientX, e.clientY);
+    host.classList.toggle('hot', !!o);
+    var onFocused = o && focused && o.userData.slot === focused.slot;
+    pill.textContent = focused && focused.idx === NP - 1 ? 'Write to me' : 'Read as text';
+    pill.classList.toggle('on', !!onFocused);
+    if (onFocused){ pill.style.left = e.clientX + 'px'; pill.style.top = e.clientY + 'px'; }
+  });
+  host.addEventListener('pointerup', function(e){
+    var was = dragging; down = null; dragging = false; host.classList.remove('dragging');
+    if (was) return;
+    var o = hit(e.clientX, e.clientY);
+    if (!o){ back(); return; }
+    if (focused && o.userData.slot === focused.slot){
+      pill.classList.remove('on');
+      if (focused.idx === NP - 1) location.href = 'mailto:luciala@umich.edu'; else showList(focused.idx);
+      return;
+    }
+    focus(o);
+  });
+  function stepSlot(d){ if (focused){ back(); return; } target = (Math.round((target - D) / STEP) - d) * STEP + D; }
+  document.getElementById('next').onclick = function(){ stepSlot(1); };
+  document.getElementById('prev').onclick = function(){ stepSlot(-1); };
+  addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ if (body.classList.contains('listing')) showGal(); else back(); }
+    if (body.classList.contains('listing')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown'){ e.preventDefault(); stepSlot(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); stepSlot(-1); }
+  });
+
+  function resize(){
+    var w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w >= h ? 56 : 70; camera.updateProjectionMatrix();
+    if (!focused && !glide){ var p = walkPose(pose.th); pose.r = p.r; pose.yaw = p.yaw; pose.y = p.y; pose.pitch = p.pitch; }
+  }
+  addEventListener('resize', resize); resize();
+
+  /* ---------- loop ---------- */
+  var prev = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt = Math.min(.05, (now - prev) / 1000); prev = now;
+    if (glide){
+      var k = Math.min(1, (now - glide.t0) / glide.ms), a = glide.from, b = glide.to;
+      if (glide.intro){ var e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k); pose = { th:a.th + (b.th - a.th) * e, r:a.r + (b.r - a.r) * e, yaw:b.yaw, y:b.y, pitch:b.pitch }; }
+      else pose = { th:a.th + (b.th - a.th) * eo4(k), yaw:a.yaw + (b.yaw - a.yaw) * eo2(k), r:a.r + (b.r - a.r) * eo3(k), y:a.y + (b.y - a.y) * eo3(k), pitch:a.pitch + (b.pitch - a.pitch) * eo3(k) };
+      if (k === 1){ var cb = glide.done; glide = null; if (!focused) target = pose.th; if (cb) cb(); }
+    } else if (!focused){
+      pose.th += (target - pose.th) * (RM ? 1 : 1 - Math.exp(-dt / .36));
+    }
+    apply(pose);
+    renderer.render(scene, camera);
+  }
+
+  var fontsReady = Promise.all(['500 30px "IBM Plex Mono"', '500 100px "DM Sans"', '400 50px "DM Sans"', 'italic 400 100px Newsreader'].map(function(f){ return document.fonts.load(f).catch(function(){}); }));
+  var started = false;
+  function start(){
+    if (started) return; started = true;
+    build();
+    var w = walkPose(D);
+    pose = { th:D + .16, r:w.r - .35, yaw:w.yaw, y:w.y, pitch:w.pitch }; target = D;
+    glide = { from:Object.assign({}, pose), to:w, t0:performance.now(), ms:RM ? 1 : 1400, intro:true };
+    requestAnimationFrame(frame);
+    setTimeout(intro, 60);
+  }
+  Promise.race([fontsReady, new Promise(function(r){ setTimeout(r, 2500); })]).then(start);
+  setTimeout(start, 4000);
+})();
+</script>
+</body>
+</html>
