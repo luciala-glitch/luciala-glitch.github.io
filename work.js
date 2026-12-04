@@ -40,7 +40,14 @@
       sigTitle:['From paper', 'to prototype.'], sigText:'Paper prototypes tested the flow before any pixels. Scroll, and each sketch is printed into the screen it became.',
       demoText:'My Figma prototype rebuilt as a working app: log in, find a machine, book a slot, pass a safety quiz, and change or cancel a booking.',
       demoCta:'Try the mobile prototype' },
-    gear:{ shape:3, accent:'#9cc3ff', h:['Clarity across', 'complexity.'], device:'laptop', sig:sigGear,
+    gear:{ shape:3, accent:'#9cc3ff', h:['Clarity across', 'complexity.'], device:'laptop',
+      tour:[
+        { sel:'#focusGrid .focus-block:nth-child(2) .compact-priority-item', click:true,
+          k:'Start where it matters', t:'Open a project from <em>What needs attention today.</em> Each item already says why it is there.' },
+        { sel:'#alertLines', k:'Read the reason', t:'The risk reason and the owner of the next action sit <em>side by side.</em>' },
+        { sel:'.nav-item[data-section="apqp"]', click:true, k:'Change the view', t:'Switch to APQP. The same project stays selected, so <em>nothing is searched twice.</em>' },
+        { sel:'.nav-item[data-section="portfolio"]', click:true, k:'Back to the whole', t:'Return to the portfolio, <em>ready to filter.</em>' }
+      ], sig:sigGear,
       sigTitle:['Every field,', 'traced to its source.'], sigText:'The records already existed — in forms, drawings, quotes, notes and emails. Watch them pass the scanner and come out as fields in one linked view. Hover to slow it; drag to scrub.',
       demoText:'Adapted from my local HTML prototype. Explore linked views, priorities, filters, and project details with demonstration data and fictional owner names.',
       demoCta:'Try the dashboard' },
@@ -97,6 +104,7 @@
   row('04 / What it can claim', 'Honest about the <em>evidence.</em>', p.outcome) +
   '<section class="w-demo" id="demo"><p class="eyebrow lbl rv">Explore the interaction</p><h2 class="rv">Try the <em>thinking.</em></h2><p class="rv">' + c.demoText + '</p>' +
     '<div class="w-ctas rv"><a class="cta lbl" href="' + demoUrl + '" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 7 11" aria-hidden="true"><rect x="0" y="0" width="4" height="5"/><rect x="3" y="4" width="4" height="4"/><rect x="0" y="7" width="4" height="4"/></svg>Open full screen ↗</a></div>' +
+    (c.tour ? '<div class="tour-bar rv"><button type="button" class="tour-play lbl"><i></i><span>Watch it think</span></button><ol class="tour-steps lbl">' + c.tour.map(function(t, i){ return '<li>0' + (i + 1) + ' ' + t.k + '</li>'; }).join('') + '</ol></div>' : '') +
     '<div class="dev-wrap"><div class="dev dev-' + c.device + '"><div class="scr"><div><iframe data-src="' + demoUrl + '" title="' + p.name + ' interactive demonstration" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe></div></div>' + (c.device !== 'phone' ? '<div class="base"></div>' : '') + '</div></div>' +
   '</section>' +
   '<a class="w-next" href="work.html?id=' + next.id + '" style="--next:' + CFG[next.id].accent + '"><span class="lbl">Next project · 0' + (ORDER.indexOf(next.id) + 1) + ' / 05</span><strong>' + next.name + '</strong><em>' + next.title + '</em><span class="arrow" aria-hidden="true">→</span></a>';
@@ -151,6 +159,37 @@
 
   /* device: lazy-load the demo, then let it settle flat as it enters */
   var dev = $('.dev'), devWrap = $('.dev-wrap'), frame = $('.dev iframe');
+
+  /* Laptop demos render at a desktop width and are scaled down to the
+     screen, so they show their real desktop layout instead of the
+     narrow-window fallback. */
+  if (c.device === 'laptop'){
+    var VW = 1440;
+    var fit = function(){
+      var box = frame.parentElement, w = box.clientWidth, h = box.clientHeight;
+      if (!w || !h) return;
+      var s = w / VW;
+      frame.style.width = VW + 'px';
+      frame.style.height = (h / s) + 'px';
+      frame.style.transformOrigin = '0 0';
+      frame.style.transform = 'scale(' + s + ')';
+    };
+    fit();
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(frame.parentElement);
+    addEventListener('resize', fit);
+  }
+
+  /* Inside the case study, a demo's own "back to case study" links would
+     load the whole page into the small screen. Hide them there. */
+  frame.addEventListener('load', function(){
+    try {
+      var d = frame.contentDocument;
+      if (!d) return;
+      var st = d.createElement('style');
+      st.textContent = 'a[href*="work.html"], .ll-back{display:none!important}';
+      d.head.appendChild(st);
+    } catch (err){}
+  });
   ticks.push(function(){
     var r = devWrap.getBoundingClientRect();
     if (!frame.src && r.top < innerHeight * 2) frame.src = frame.dataset.src;
@@ -159,6 +198,115 @@
     dev.style.setProperty('--tilt', (20 * (1 - k)).toFixed(2) + 'deg');
     dev.style.setProperty('--dscale', (.9 + .1 * k).toFixed(3));
   });
+
+  /* Screen power-on: a scan line sweeps down the first time the device is seen. */
+  var scrBox = frame.parentElement;
+  scrBox.classList.add('boot');
+  if ('IntersectionObserver' in window && !RM){
+    var bo = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if (e.isIntersecting && e.intersectionRatio > .45){ scrBox.classList.add('on'); bo.disconnect(); }
+    }); }, { threshold:[0, .45, .8] });
+    bo.observe(scrBox);
+  } else scrBox.classList.add('on');
+
+  /* Guided tour: a cursor walks the real prototype, a spotlight follows it. */
+  if (c.tour) (function(){
+    var T = c.tour, layer = document.createElement('div');
+    layer.className = 'tour-layer';
+    layer.innerHTML = '<svg class="tour-dim" aria-hidden="true"><defs><mask id="tourMask"><rect width="100%" height="100%" fill="#fff"/><rect class="hole" rx="10" fill="#000"/></mask></defs><rect width="100%" height="100%" mask="url(#tourMask)"/></svg>' +
+      '<div class="tour-ring"></div><div class="tour-cursor"><svg viewBox="0 0 20 24"><path d="M2 2l15 11-6.5 1.2L14 21l-3 1.4-3.4-6.9L2 20z"/></svg><b></b></div>' +
+      '<div class="tour-card"><span class="lbl"></span><p></p></div>';
+    scrBox.appendChild(layer);
+    var hole = $('.hole', layer), ring = $('.tour-ring', layer), cur = $('.tour-cursor', layer), card = $('.tour-card', layer);
+    var btn = $('.tour-play'), chips = $$('.tour-steps li');
+    var run = 0, cx = .5, cy = .5, tracked = null, lastBox = null;
+    (function track(){ if (tracked && tracked.isConnected) lastBox = place(tracked); requestAnimationFrame(track); })();
+    function sleep(ms){ return new Promise(function(r){ setTimeout(r, RM ? Math.min(ms, 400) : ms); }); }
+    function scale(){ var m = /scale\(([\d.]+)\)/.exec(frame.style.transform || ''); return m ? +m[1] : 1; }
+    function find(sel){ var d = frame.contentDocument; return d && d.querySelector(sel); }
+    function place(el){
+      var s = scale(), r = el.getBoundingClientRect(), pad = 8;
+      var x = r.left * s - pad, y = r.top * s - pad, w = r.width * s + pad * 2, h = r.height * s + pad * 2;
+      var bw = scrBox.clientWidth, bh = scrBox.clientHeight;
+      w = Math.min(w, bw - 8); h = Math.min(h, bh - 8); x = clamp(x, 4, bw - w - 4); y = clamp(y, 4, bh - h - 4);
+      [hole, ring].forEach(function(n){
+        if (n === hole){ n.setAttribute('x', x); n.setAttribute('y', y); n.setAttribute('width', w); n.setAttribute('height', h); }
+        else { n.style.transform = 'translate(' + x + 'px,' + y + 'px)'; n.style.width = w + 'px'; n.style.height = h + 'px'; }
+      });
+      return { x:x, y:y, w:w, h:h, bw:bw, bh:bh };
+    }
+    function say(i, box){
+      $('.lbl', card).textContent = '0' + (i + 1) + ' / 0' + T.length + ' · ' + T[i].k;
+      $('p', card).innerHTML = T[i].t;
+      var below = box.y + box.h + 120 < box.bh;
+      var left = clamp(box.x, 12, box.bw - Math.min(340, box.bw * .6) - 12);
+      card.style.left = left + 'px';
+      card.style.top = (below ? box.y + box.h + 14 : Math.max(12, box.y - 14)) + 'px';
+      card.classList.toggle('up', !below);
+      card.classList.remove('show'); void card.offsetWidth; card.classList.add('show');
+      chips.forEach(function(ch, k){ ch.classList.toggle('now', k === i); ch.classList.toggle('done', k < i); });
+    }
+    function glide(tx, ty, ms){
+      var x0 = cx, y0 = cy, t0 = performance.now();
+      return new Promise(function(res){
+        (function f(now){
+          var k = RM ? 1 : clamp((now - t0) / ms, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+          cx = x0 + (tx - x0) * e; cy = y0 + (ty - y0) * e;
+          cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+          if (k < 1) requestAnimationFrame(f); else res();
+        })(performance.now());
+      });
+    }
+    function stop(){
+      run++; tracked = null; layer.classList.remove('live', 'between'); scrBox.classList.remove('touring'); btn.classList.remove('playing');
+      $('span', btn).textContent = 'Watch it think';
+      chips.forEach(function(ch){ ch.classList.remove('now', 'done'); });
+    }
+    async function play(){
+      var id = ++run, d = frame.contentDocument;
+      if (!d) return;
+      var home = d.querySelector('.nav-item[data-section="portfolio"]'); if (home) home.click();
+      await sleep(250);
+      layer.classList.add('live'); scrBox.classList.add('touring'); btn.classList.add('playing');
+      $('span', btn).textContent = 'Click the screen to take over';
+      cx = scrBox.clientWidth * .5; cy = scrBox.clientHeight * .55;
+      cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+      for (var i = 0; i < T.length; i++){
+        if (id !== run) return;
+        var el = find(T[i].sel); if (!el) continue;
+        var fw = frame.contentWindow, er = el.getBoundingClientRect();
+        if (er.top < 60 || er.bottom > fw.innerHeight - 60) fw.scrollTo(0, Math.max(0, fw.scrollY + er.top - (fw.innerHeight - er.height) / 2));
+        await sleep(120); if (id !== run) return;
+        tracked = el; layer.classList.remove('between');
+        var box = place(el);
+        say(i, box);
+        await glide(box.x + Math.min(box.w * .3, 60), box.y + Math.min(box.h * .5, 26), 900);
+        if (id !== run) return;
+        if (T[i].click){
+          await sleep(1700); if (id !== run) return;
+          cur.classList.remove('tap'); void cur.offsetWidth; cur.classList.add('tap');
+          await sleep(380); if (id !== run) return;
+          el.click();
+          tracked = null; layer.classList.add('between'); card.classList.remove('show');
+          await sleep(700);
+          continue;
+        }
+        await sleep(2300);
+      }
+      if (id !== run) return;
+      tracked = null; layer.classList.add('between');
+      card.classList.remove('show');
+      $('.lbl', card).textContent = 'Your turn';
+      $('p', card).innerHTML = 'Click anything. It is <em>all live.</em>';
+      card.style.left = (scrBox.clientWidth / 2 - 150) + 'px'; card.style.top = (scrBox.clientHeight / 2 - 40) + 'px';
+      void card.offsetWidth; card.classList.add('show');
+      await sleep(2600); if (id === run) stop();
+    }
+    btn.addEventListener('click', function(){ if (btn.classList.contains('playing')) stop(); else play(); });
+    frame.addEventListener('load', function(){
+      try { frame.contentDocument.addEventListener('pointerdown', function(e){ if (e.isTrusted && layer.classList.contains('live')) stop(); }, true); } catch (err){}
+    });
+  })();
 
   /* signature module */
   c.sig($('.sig-body'));
