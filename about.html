@@ -291,7 +291,13 @@ body.listing #list{opacity:1;visibility:visible}
     return f.outer ? { th:f.ang, r:R - d, yaw:Math.PI / 2, y:PY, pitch:0 } : { th:f.ang, r:RIN + d, yaw:-Math.PI / 2, y:PY, pitch:0 };
   }
   var pose = walkPose(D), target = D, focused = null, glide = null;
+  var look = { x:0, y:0 }, lookT = { x:0, y:0 }, FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function curve(v){ var a = Math.max(0, Math.abs(v) - .12) / .88; return Math.sign(v) * Math.pow(Math.min(a, 1), 1.25); }
   function apply(p){
+    var ly = curve(look.x), lp = curve(look.y);
+    var yaw = focused || glide ? p.yaw + ly * .06 : p.yaw * (1 - Math.abs(ly)) + ly * 1.0;
+    var pitch = p.pitch + lp * (focused ? .03 : .16);
+    p = { th:p.th, r:p.r, y:p.y, yaw:yaw, pitch:pitch };
     var tx = Math.sin(p.th), tz = -Math.cos(p.th), nx = Math.cos(p.th), nz = Math.sin(p.th);
     var dx = Math.cos(p.yaw) * tx + Math.sin(p.yaw) * nx, dz = Math.cos(p.yaw) * tz + Math.sin(p.yaw) * nz;
     camera.position.set(p.r * Math.cos(p.th), p.y, p.r * Math.sin(p.th));
@@ -305,7 +311,9 @@ body.listing #list{opacity:1;visibility:visible}
     glide = { from:from, to:to, t0:performance.now(), ms:ms, done:done };
   }
   var h1 = document.getElementById('h1'), h2 = document.getElementById('h2');
-  function hint(f){ h1.textContent = f ? (f.idx === NP - 1 ? 'Click the panel to write to me' : 'Click the panel to read it as text') : 'Scroll or drag to walk'; h2.textContent = f ? 'Esc or click away to step back' : 'Click a panel to look closer'; }
+  function hint(f){ h1.textContent = f ? (f.idx === NP - 1 ? 'Click the panel to write to me' : 'Click the panel to read it as text') : (FINE ? 'Move the mouse to look around · scroll to walk' : 'Drag to walk'); h2.textContent = f ? 'Esc or click away to step back' : 'Click a panel to look closer'; }
+  document.addEventListener('pointerleave', function(){ lookT.x = 0; lookT.y = 0; });
+  hint(null);
   function focus(face){
     var u = face.userData, f = { slot:u.slot, idx:u.idx, outer:u.outer, ang:nearAngle(u.ang, pose.th) };
     focused = f; hint(f); body.classList.add('focused'); glideTo(focusPose(f), 950);
@@ -332,6 +340,7 @@ body.listing #list{opacity:1;visibility:visible}
       if (dragging && !focused){ var k = small() ? .0042 : .0022; target = down.t + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * k; }
       return;
     }
+    if (FINE){ lookT.x = e.clientX / innerWidth * 2 - 1; lookT.y = -(e.clientY / innerHeight * 2 - 1); }
     var o = hit(e.clientX, e.clientY);
     host.classList.toggle('hot', !!o);
     var onFocused = o && focused && o.userData.slot === focused.slot;
@@ -381,6 +390,8 @@ body.listing #list{opacity:1;visibility:visible}
     } else if (!focused){
       pose.th += (target - pose.th) * (RM ? 1 : 1 - Math.exp(-dt / .36));
     }
+    var kL = RM ? 1 : 1 - Math.exp(-dt / .45);
+    look.x += (lookT.x - look.x) * kL; look.y += (lookT.y - look.y) * kL;
     apply(pose);
     renderer.render(scene, camera);
   }
